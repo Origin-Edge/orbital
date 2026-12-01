@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store paketi (MSIX). Kimlik Partner Center "Product identity" sayfasından (ORBITAL Desktop, 9NCD7MMCW569).
+     __SURUM__ CI'da ORBITAL_SURUM + ".0" ile doldurulur (Store dördüncü haneyi 0 ister). -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="OriginEdge.ORBITALDesktop" Publisher="CN=944790EF-0252-4697-BF8C-5DED3346B2DD" Version="__SURUM__" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>ORBITAL Desktop</DisplayName>
+    <PublisherDisplayName>Origin Edge</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="tr-TR" />
+    <Resource Language="en-US" />
+  </Resources>
+  <Applications>
+    <Application Id="ORBITAL" Executable="Orbital.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="ORBITAL Desktop" Description="ORBITAL Desktop: sohbet ve kod modlu yapay zekâ asistanı"
+                          BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="microphone" />
+    <DeviceCapability Name="webcam" />
+  </Capabilities>
+</Package>

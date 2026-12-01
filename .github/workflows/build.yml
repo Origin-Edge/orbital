@@ -224,12 +224,24 @@ jobs:
           windeployqt --release --compiler-runtime --no-translations --qmldir resources\qml dist\Orbital\Orbital.exe
           Compress-Archive -Path dist\Orbital -DestinationPath Orbital-windows-x64.zip
 
+      - name: Microsoft Store paketi (MSIX)
+        shell: pwsh
+        run: |
+          $surum = (Select-String -Path orbital.pro -Pattern '^ORBITAL_SURUM\s*=\s*(\S+)').Matches[0].Groups[1].Value
+          Copy-Item -Recurse dist\Orbital msix
+          Copy-Item -Recurse packaging\msix\Assets msix\Assets
+          (Get-Content packaging\msix\AppxManifest.xml -Raw).Replace('__SURUM__', "$surum.0") | Set-Content msix\AppxManifest.xml -Encoding utf8
+          $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $makeappx.FullName pack /d msix /p "ORBITAL-Desktop-$surum-store-x64.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
             Orbital-windows-x64.zip
             smoke-windows.png
+            ORBITAL-Desktop-*-store-x64.msix
 
   macos:
     name: macOS (${{ matrix.arch_name }})

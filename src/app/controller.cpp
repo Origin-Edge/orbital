@@ -36,6 +36,13 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <memory>
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <appmodel.h>
+#endif
 
 static QString prettyModelName(QString name, bool *free);
 
@@ -2912,10 +2919,28 @@ QString AppController::appVersion() const
     return ver.isEmpty() ? QStringLiteral(ORBITAL_SURUM) : ver;
 }
 
+// Microsoft Store (MSIX) kurulumunda güncellemeleri Store yapar; uygulama kendini güncellemez (Store politikası).
+static bool storePaketiMi()
+{
+#ifdef Q_OS_WIN
+    UINT32 uzunluk = 0;
+    return GetCurrentPackageFullName(&uzunluk, nullptr) != APPMODEL_ERROR_NO_PACKAGE;
+#else
+    return false;
+#endif
+}
+
 void AppController::checkForUpdates(bool silent)
 {
     if (m_checkingUpdate || m_updating)
         return;
+    if (storePaketiMi()) {
+        if (!silent) {
+            m_updateStatus = QCoreApplication::translate("Orbital", "Güncellemeler Microsoft Store üzerinden gelir.");
+            Q_EMIT updateChanged();
+        }
+        return;
+    }
 
     m_checkingUpdate = true;
     m_updateStatus = QCoreApplication::translate("Orbital", "Güncellemeler denetleniyor...");
