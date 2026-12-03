@@ -6,6 +6,7 @@
 #include "pluginmanager.h"
 #include "skillmanager.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QJsonDocument>
@@ -71,6 +72,10 @@ QString OpencodeEngine::binaryPath()
 #else
     const QString exe = QStringLiteral("opencode");
 #endif
+    // Paketle gelen motor (Microsoft Store/MSIX): uygulamanın yanındaki engine/ klasörü. Varsa hiçbir şey indirilmez.
+    const QString bundled = QCoreApplication::applicationDirPath() + QStringLiteral("/engine/") + exe;
+    if (QFile::exists(bundled))
+        return bundled;
     return Paths::dataDir() + QStringLiteral("/engine/opencode-%1/package/bin/").arg(version()) + exe;
 }
 

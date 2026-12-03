@@ -12,7 +12,8 @@ class QNetworkReply;
 class QProcess;
 class SkillManager;
 
-// Runs an Orbital-owned copy of opencode (downloaded from the npm registry into
+// Runs an Orbital-owned copy of opencode (bundled next to the executable in
+// engine/ for the Store package, otherwise downloaded from the npm registry into
 // ~/.local/share/orbital/engine) with its own XDG home, so it never touches the
 // user's own opencode install or ~/.config/opencode. Orbital's providers,
 // skills and plugin contributions are passed in via OPENCODE_CONFIG_CONTENT.

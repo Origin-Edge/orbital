@@ -230,6 +230,18 @@ jobs:
           $surum = (Select-String -Path orbital.pro -Pattern '^ORBITAL_SURUM\s*=\s*(\S+)').Matches[0].Groups[1].Value
           Copy-Item -Recurse dist\Orbital msix
           Copy-Item -Recurse packaging\msix\Assets msix\Assets
+          # Kod modu motoru (opencode) pakete gömülür: Store sürümü çalışırken kod indirmez (politika 10.2.2).
+          $oc = (Select-String -Path src\opencodeengine.h -Pattern 'kDefaultVersion = "([^"]+)"').Matches[0].Groups[1].Value
+          $meta = Invoke-RestMethod "https://registry.npmjs.org/opencode-windows-x64/$oc"
+          Invoke-WebRequest $meta.dist.tarball -OutFile opencode.tgz
+          $beklenen = $meta.dist.integrity -replace '^sha512-', ''
+          $gercek = [Convert]::ToBase64String([Security.Cryptography.SHA512]::Create().ComputeHash([IO.File]::ReadAllBytes("$PWD\opencode.tgz")))
+          if ($gercek -ne $beklenen) { Write-Error "opencode arşivi doğrulanamadı"; exit 1 }
+          New-Item -ItemType Directory -Force oc, msix\engine | Out-Null
+          tar xzf opencode.tgz -C oc
+          Copy-Item oc\package\bin\opencode.exe msix\engine\opencode.exe
+          if (-not (Test-Path msix\engine\opencode.exe)) { exit 1 }
+          Write-Host "opencode $oc gömüldü"
           (Get-Content packaging\msix\AppxManifest.xml -Raw).Replace('__SURUM__', "$surum.0") | Set-Content msix\AppxManifest.xml -Encoding utf8
           $makeappx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName | Select-Object -Last 1
           & $makeappx.FullName pack /d msix /p "ORBITAL-Desktop-$surum-store-x64.msix" /o
