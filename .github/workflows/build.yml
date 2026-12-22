@@ -274,8 +274,8 @@ jobs:
           Write-Host 'GÜNCEL SÜRÜM AÇILIYOR'
           # Düğmenin çalıştırdığı kurulum: bitince uygulamayı yeniden açar
           Remove-Item Env:ORBITAL_SCREENSHOT
-          Start-Process .\Orbital-windows-x64-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/GUNCELLE=1' -Wait
-          for ($i = 0; $i -lt 20 -and -not (Get-Process Orbital -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+          Start-Process .\Orbital-windows-x64-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/GUNCELLE=1'
+          for ($i = 0; $i -lt 60 -and -not (Get-Process Orbital -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
           if (-not (Get-Process Orbital -ErrorAction SilentlyContinue)) { throw 'güncellemeden sonra açılmadı' }
           Write-Host 'YENİDEN AÇILDI'
           Get-Process Orbital | Stop-Process -Force
