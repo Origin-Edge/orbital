@@ -255,81 +255,10 @@ jobs:
             smoke-windows.png
             ORBITAL-Desktop-*-store-x64.msix
 
-  macos:
-    name: macOS (${{ matrix.arch_name }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            arch: arm64
-            arch_name: "Apple Silicon"
-            dmg_name: "Orbital-macos-arm64.dmg"
-            archs: "arm64"
-          # macos-13 kaldırıldı; Intel makinesi artık macos-15-intel
-          - os: macos-15-intel
-            arch: x86_64
-            arch_name: "Intel x86_64"
-            dmg_name: "Orbital-macos-x86_64.dmg"
-            archs: "x86_64"
-          # Tek DMG her iki Mac'te: Qt'nin macOS paketi zaten evrensel, iki mimari birlikte derlenir
-          - os: macos-latest
-            arch: universal
-            arch_name: "Evrensel"
-            dmg_name: "Orbital-macos-universal.dmg"
-            archs: "x86_64 arm64"
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: jurplel/install-qt-action@v4
-        with:
-          version: ${{ env.QT_VERSION }}
-          modules: qtmultimedia qtspeech
-          cache: true
-
-      - name: Build Orbital
-        run: |
-          qmake CONFIG+=release QMAKE_APPLE_DEVICE_ARCHS="${{ matrix.archs }}" orbital.pro -o build.mk
-          make -f build.mk -j"$(sysctl -n hw.ncpu)"
-
-      - name: Smoke test (UI loads offscreen)
-        env:
-          QT_QPA_PLATFORM: offscreen
-          QT_QUICK_BACKEND: software
-          ORBITAL_SCREENSHOT: ${{ github.workspace }}/smoke-macos-${{ matrix.arch }}.png
-          ORBITAL_SCREENSHOT_DELAY: "4000"
-        run: |
-          perl -e 'alarm 60; exec @ARGV' build/Orbital.app/Contents/MacOS/Orbital
-          test -s smoke-macos-${{ matrix.arch }}.png
-
-      - name: Package (bundle Qt)
-        run: |
-          macdeployqt build/Orbital.app -qmldir=resources/qml
-          rm -rf build/Orbital.app/Contents/PlugIns/sqldrivers
-          codesign --force --deep --sign - build/Orbital.app
-          lipo -archs build/Orbital.app/Contents/MacOS/Orbital
-          for a in ${{ matrix.archs }}; do lipo build/Orbital.app/Contents/MacOS/Orbital -verify_arch "$a"; done
-          test -f build/Orbital.app/Contents/Resources/orbital.icns
-          # Disk image with the usual "drag Orbital onto Applications" layout + "Yine de Aç" helper.
-          mkdir -p dmg
-          cp -R build/Orbital.app dmg/
-          ln -s /Applications dmg/Applications
-          cp "scripts/macos-open-anyway.command" "dmg/Yine de Aç (İlk Çalıştırma).command"
-          chmod +x "dmg/Yine de Aç (İlk Çalıştırma).command"
-          hdiutil create -volname Orbital -srcfolder dmg -ov -format UDZO ${{ matrix.dmg_name }}
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos-${{ matrix.arch }}
-          path: |
-            ${{ matrix.dmg_name }}
-            smoke-macos-${{ matrix.arch }}.png
-
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    needs: [linux, appimage, windows, macos]
+    needs: [linux, appimage, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -346,6 +275,3 @@ jobs:
             artifacts/linux/orbital-linux-x86_64.tar.gz
             artifacts/linux/Orbital-linux-amd64.deb
             artifacts/windows/Orbital-windows-x64.zip
-            artifacts/macos-arm64/Orbital-macos-arm64.dmg
-            artifacts/macos-x86_64/Orbital-macos-x86_64.dmg
-            artifacts/macos-universal/Orbital-macos-universal.dmg

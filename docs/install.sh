@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Orbital Universal One-Line Installer
-# Supports: macOS (Apple Silicon & Intel) & Linux (x86_64)
+# Supports: Linux (x86_64). Windows: Microsoft Store (https://apps.microsoft.com/detail/9NCD7MMCW569)
 # Usage: curl -fsSL https://raw.githubusercontent.com/Origin-Edge/orbital/main/install.sh | bash
 
 BOLD='\033[1m'
@@ -20,71 +20,7 @@ printf "${BOLD}${CYAN}✦ Orbital Kurulumu Başlatılıyor...${NC}\n"
 OS="$(uname -s)"
 ARCH="$(uname -m)"
 
-if [ "$OS" = "Darwin" ]; then
-  printf "${CYAN}→ İşletim Sistemi:${NC} macOS (%s)\n" "$ARCH"
-
-  if command -v brew >/dev/null 2>&1; then
-    printf "${CYAN}→ Homebrew tespit edildi, Cask üzerinden kuruluyor...${NC}\n"
-    if brew install --cask Origin-Edge/orbital/orbital; then
-      printf "${GREEN}✓ Orbital Homebrew ile kuruldu: /Applications/Orbital.app${NC}\n"
-      printf "${BOLD}${CYAN}→ Orbital başlatılıyor...${NC}\n"
-      open /Applications/Orbital.app 2>/dev/null || true
-      printf "\n${BOLD}${GREEN}✦ Orbital hazır! İyi çalışmalar.${NC}\n"
-      exit 0
-    fi
-    printf "${YELLOW}→ Homebrew kurulumu atlandı, doğrudan disk imajı ile devam ediliyor...${NC}\n"
-  fi
-
-  if [ "$ARCH" = "x86_64" ]; then
-    printf "${YELLOW}→ Intel tabanlı Mac tespit edildi.${NC}\n"
-    if command -v brew >/dev/null 2>&1; then
-      printf "${CYAN}→ Homebrew ile Intel mimarisine uygun olarak kuruluyor...${NC}\n"
-      brew install Origin-Edge/orbital/orbital
-      printf "${GREEN}✓ Orbital başarıyla kuruldu!${NC}\n"
-      open /Applications/Orbital.app 2>/dev/null || orbital || true
-      exit 0
-    fi
-  fi
-
-  DMG_URL="${RELEASE_URL}/Orbital-macos-arm64.dmg"
-  TEMP_DIR="$(mktemp -d)"
-  TEMP_DMG="${TEMP_DIR}/Orbital.dmg"
-  MOUNT_DIR="${TEMP_DIR}/mount"
-
-  cleanup() {
-    if [ -d "$MOUNT_DIR" ]; then
-      hdiutil detach "$MOUNT_DIR" -quiet 2>/dev/null || true
-    fi
-    rm -rf "$TEMP_DIR" 2>/dev/null || true
-  }
-  trap cleanup EXIT
-
-  printf "${CYAN}→ Orbital paketi indiriliyor...${NC}\n"
-  curl -fSL --progress-bar "$DMG_URL" -o "$TEMP_DMG"
-
-  printf "${CYAN}→ Disk imajı bağlanıyor...${NC}\n"
-  mkdir -p "$MOUNT_DIR"
-  hdiutil attach "$TEMP_DMG" -mountpoint "$MOUNT_DIR" -nobrowse -quiet
-
-  TARGET_DIR="/Applications"
-  if [ ! -w "$TARGET_DIR" ]; then
-    TARGET_DIR="${HOME}/Applications"
-    mkdir -p "$TARGET_DIR"
-  fi
-
-  printf "${CYAN}→ %s klasörüne yükleniyor...${NC}\n" "$TARGET_DIR"
-  pkill -x Orbital 2>/dev/null || true
-  rm -rf "${TARGET_DIR}/Orbital.app"
-  cp -R "$MOUNT_DIR/Orbital.app" "$TARGET_DIR/"
-
-  printf "${CYAN}→ Gatekeeper karantina bayrağı temizleniyor (xattr -cr)...${NC}\n"
-  xattr -cr "${TARGET_DIR}/Orbital.app" 2>/dev/null || true
-
-  printf "${GREEN}✓ Orbital başarıyla kuruldu: %s/Orbital.app${NC}\n" "$TARGET_DIR"
-  printf "${BOLD}${CYAN}→ Orbital doğrudan açılıyor...${NC}\n"
-  open "${TARGET_DIR}/Orbital.app"
-
-elif [ "$OS" = "Linux" ]; then
+if [ "$OS" = "Linux" ]; then
   printf "${CYAN}→ İşletim Sistemi:${NC} Linux (%s)\n" "$ARCH"
   TARGET_DIR="${HOME}/.local/bin"
   mkdir -p "$TARGET_DIR"

@@ -51,6 +51,8 @@
     .indir-kart.senin { box-shadow: 0 0 0 2px #2563eb; }
     .indir-kart .senin-rozet { display: none; }
     .indir-kart.senin .senin-rozet { display: inline-flex; }
+    .os-windows .yalniz-linux { display: none !important; }
+    .os-windows #indir .grid { grid-template-columns: minmax(0, 32rem); }
     .imlec { animation: yanip 1.1s steps(1) infinite; }
     @keyframes yanip { 50% { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .imlec { animation: none; } html { scroll-behavior: auto; } }
@@ -84,11 +86,11 @@
         <h1 class="mx-auto mt-6 max-w-3xl text-4xl font-extrabold tracking-tight text-slate-900 sm:text-[3.4rem] sm:leading-[1.08]">Projenin içinde çalışan AI kod asistanı</h1>
         <p class="mx-auto mt-5 max-w-2xl text-lg leading-8">ORBITAL Desktop dosyalarını okur, düzenler, komut çalıştırır ve testleri yeşile çevirir. Skill'lerle yeni işler öğrenir, eklentilerle büyür. Kurduğun anda anahtarsız modellerle başla.</p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a class="btn btn-ana px-5 py-2.5 text-[15px]" href="#indir">
+          <a class="btn btn-ana px-5 py-2.5 text-[15px]" id="heroIndir" href="#indir">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>Ücretsiz indir</a>
           <a class="btn btn-ikinci px-5 py-2.5 text-[15px]" href="https://github.com/Origin-Edge/orbital" target="_blank" rel="noopener noreferrer">Kaynak kodu</a>
         </div>
-        <p class="mt-4 text-sm text-slate-500">Windows · macOS (Apple Silicon) · Linux &nbsp;·&nbsp; açık kaynak, MIT lisanslı</p>
+        <p class="mt-4 text-sm text-slate-500">Windows (Microsoft Store) · Linux &nbsp;·&nbsp; açık kaynak, MIT lisanslı</p>
 
         <div class="mt-12 rounded-[1.35rem] bg-white p-2 shadow-2xl shadow-slate-900/10 ring-1 ring-slate-200">
           <img src="assets/ekran-acik-sohbet.png" alt="ORBITAL Desktop Kod modu: sepet-api projesinde kuruş hatası bulunup düzeltiliyor, testler geçiyor" width="1320" height="860" class="w-full rounded-2xl ring-1 ring-slate-200">
@@ -101,7 +103,7 @@
       <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 text-center sm:grid-cols-4 sm:px-6 lg:px-8">
         <div><p class="text-2xl font-bold tracking-tight text-slate-900">Anahtarsız</p><p class="mt-1 text-sm">ücretsiz modellerle başla</p></div>
         <div><p class="text-2xl font-bold tracking-tight text-slate-900">21</p><p class="mt-1 text-sm">skill ve eklenti</p></div>
-        <div><p class="text-2xl font-bold tracking-tight text-slate-900">3 sistem</p><p class="mt-1 text-sm">Windows, macOS, Linux</p></div>
+        <div><p class="text-2xl font-bold tracking-tight text-slate-900">Microsoft Store</p><p class="mt-1 text-sm">Windows'ta tek tıkla</p></div>
         <div><p class="text-2xl font-bold tracking-tight text-slate-900">MIT</p><p class="mt-1 text-sm">açık kaynak</p></div>
       </div>
     </section>
@@ -154,7 +156,7 @@
           <h2 class="bolum-baslik">opencode tabanlı kod ajanı</h2>
           <p class="mt-4 text-lg leading-8">Kod modu ORBITAL Code'dur: opencode motoru üstünde çalışır, projendeki dosyaları okur, düzenler ve komut çalıştırır. Hesap açmadan ücretsiz modellerle başla; istersen kendi API anahtarını ekle.</p>
           <ol class="mt-8 space-y-4">
-            <li class="flex gap-4"><span class="ton h-8 w-8 bg-blue-50 font-mono text-sm font-semibold text-blue-600 ring-blue-100">1</span><div><p class="font-semibold text-slate-900">ORBITAL Desktop'u indir</p><p class="text-sm text-slate-500">Linux, Windows ve macOS</p></div></li>
+            <li class="flex gap-4"><span class="ton h-8 w-8 bg-blue-50 font-mono text-sm font-semibold text-blue-600 ring-blue-100">1</span><div><p class="font-semibold text-slate-900">ORBITAL Desktop'u indir</p><p class="text-sm text-slate-500">Windows'ta Microsoft Store'dan, Linux'ta AppImage</p></div></li>
             <li class="flex gap-4"><span class="ton h-8 w-8 bg-blue-50 font-mono text-sm font-semibold text-blue-600 ring-blue-100">2</span><div><p class="font-semibold text-slate-900">Kod moduna geç ve bir klasör aç</p><p class="text-sm text-slate-500">Sol üstteki Sohbet / Kod düğmesinden</p></div></li>
             <li class="flex gap-4"><span class="ton h-8 w-8 bg-blue-50 font-mono text-sm font-semibold text-blue-600 ring-blue-100">3</span><div><p class="font-semibold text-slate-900">Modelini seç</p><p class="text-sm text-slate-500">Anahtarsız ücretsiz modeller ya da kendi API anahtarınla OpenAI, Anthropic, Google, OpenRouter, DeepSeek</p></div></li>
           </ol>
@@ -227,10 +229,10 @@
         <div>
           <p class="bolum-ust">Kurulum</p>
           <h2 class="bolum-baslik">Bir dakikada başla</h2>
-          <p class="mt-4 text-lg leading-8">Linux ve macOS'ta tek komut yeter; Windows'ta zip'i açıp çalıştır. Kurduktan sonra bir proje klasörü aç ve ne istediğini yaz.</p>
-          <div class="mt-6 flex flex-wrap gap-2"><a class="hizli" href="#indir">Windows</a><a class="hizli" href="#indir">macOS</a><a class="hizli" href="#indir">Linux</a><a class="hizli" href="https://github.com/Origin-Edge/orbital#kaynaktan-derleme" target="_blank" rel="noopener">Kaynaktan derle</a></div>
+          <p class="mt-4 text-lg leading-8">Windows'ta Microsoft Store'dan tek tıkla kur; Linux'ta tek komut yeter. Kurduktan sonra bir proje klasörü aç ve ne istediğini yaz.</p>
+          <div class="mt-6 flex flex-wrap gap-2"><a class="hizli" href="https://apps.microsoft.com/detail/9NCD7MMCW569?mode=direct" target="_blank" rel="noopener">Windows (Store)</a><a class="hizli" href="#indir">Linux</a><a class="hizli" href="https://github.com/Origin-Edge/orbital#kaynaktan-derleme" target="_blank" rel="noopener">Kaynaktan derle</a></div>
         </div>
-        <div class="overflow-hidden rounded-2xl bg-slate-900 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-800">
+        <div class="yalniz-linux overflow-hidden rounded-2xl bg-slate-900 shadow-2xl shadow-slate-900/20 ring-1 ring-slate-800">
           <div class="flex items-center gap-1.5 border-b border-white/10 px-4 py-3"><i class="h-2.5 w-2.5 rounded-full bg-white/20"></i><i class="h-2.5 w-2.5 rounded-full bg-white/20"></i><i class="h-2.5 w-2.5 rounded-full bg-white/20"></i><span class="ml-2 font-mono text-xs text-slate-400">orbital · zsh</span></div>
 <pre class="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-slate-300"><span class="text-slate-500">~ %</span> curl -fsSL https://raw.githubusercontent.com/Origin-Edge/orbital/main/install.sh | bash
 <span class="text-slate-400">→ ORBITAL Desktop paketi indiriliyor…</span>
@@ -264,7 +266,7 @@
             <li class="flex items-center gap-3 px-5 py-3.5 text-sm"><span class="text-slate-400">•</span><span class="w-28 font-medium text-slate-900">Sistem</span><span>kontrol ediliyor…</span></li>
           </ul>
         </div>
-        <noscript><p class="mt-6 text-sm">Gereksinimler: Windows 10/11 (64 bit) · macOS 12+ ve Apple Silicon (M1 ve sonrası) · Linux x86_64 (Ubuntu 22.04+ ve benzerleri) · internet bağlantısı.</p></noscript>
+        <noscript><p class="mt-6 text-sm">Gereksinimler: Windows 10/11 (64 bit) · Linux x86_64 (Ubuntu 22.04+ ve benzerleri) · internet bağlantısı.</p></noscript>
       </div>
     </section>
 
@@ -272,28 +274,17 @@
     <section id="indir" class="scroll-mt-20 py-20 sm:py-24">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p class="bolum-ust">İndir</p>
-        <h2 class="bolum-baslik">Windows, macOS ve Linux</h2>
+        <h2 class="bolum-baslik">Windows ve Linux</h2>
         <p class="mt-4 max-w-2xl text-lg leading-8">Ücretsiz ve açık kaynak. Uygulama kendini güncel tutar.</p>
-        <div class="mt-10 grid gap-4 lg:grid-cols-3">
+        <div class="mt-10 grid gap-4 lg:grid-cols-2">
           <div class="indir-kart arac-kart" data-os="windows">
             <div class="flex items-center justify-between"><span class="ton h-11 w-11 bg-sky-50 text-sky-600 ring-sky-100"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.5v7H3zM11.5 4.4 21 3v8.5h-9.5zM3 12.5h7.5v7L3 18.5zM11.5 12.5H21V21l-9.5-1.4z"/></svg></span><span class="senin-rozet cip bg-blue-50 text-blue-700 ring-blue-200">Senin için</span></div>
             <h3 class="mt-5 font-semibold text-slate-900">Windows 10/11</h3>
-            <p class="mt-1.5 text-sm leading-6 text-slate-500">Zip'i aç ve <code class="font-mono text-[13px] text-slate-700">Orbital.exe</code>'yi çalıştır. SmartScreen çıkarsa <em>Ek bilgi → Yine de çalıştır</em>.</p>
-            <a class="btn btn-ana mt-5 self-start" href="https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-windows-x64.zip">Windows (.zip)</a>
+            <p class="mt-1.5 text-sm leading-6 text-slate-500">Microsoft Store'dan kur: imzalı, güvenli, kendini otomatik günceller. SmartScreen uyarısı yok.</p>
+            <a class="mt-5 self-start" href="https://apps.microsoft.com/detail/9NCD7MMCW569?mode=direct" target="_blank" rel="noopener"><img src="https://get.microsoft.com/images/tr%20dark.svg" alt="Microsoft Store'dan alın" width="200" height="72"></a>
+            <p class="mt-3 text-xs text-slate-500">Store kullanamıyor musun? <a class="font-medium text-blue-600 hover:underline" href="https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-windows-x64.zip">Taşınabilir zip</a></p>
           </div>
-          <div class="indir-kart arac-kart" data-os="macos">
-            <div class="flex items-center justify-between"><span class="ton h-11 w-11 bg-slate-50 text-slate-700 ring-slate-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path stroke-linecap="round" d="M8 20h8M12 16.5V20"/></svg></span><span class="senin-rozet cip bg-blue-50 text-blue-700 ring-blue-200">Senin için</span></div>
-            <h3 class="mt-5 font-semibold text-slate-900">macOS · Apple Silicon & Intel</h3>
-            <p class="mt-1.5 text-sm leading-6 text-slate-500">DMG'yi aç, ORBITAL Desktop'u Applications'a sürükle. Ya da Homebrew ile:</p>
-            <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2 font-mono text-[12px] text-slate-200">brew install --cask Origin-Edge/orbital/orbital</pre>
-            <p class="mt-2 text-xs text-slate-500">"Hasarlı" uyarısı çıkarsa: DMG içindeki <strong>"Yine de Aç"</strong> betiğini çalıştırın.</p>
-            <div class="mt-5 flex flex-wrap gap-2">
-              <a class="btn btn-ana" href="https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-macos-arm64.dmg">Apple Silicon (.dmg)</a>
-              <a class="btn btn-ana" href="https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-macos-x86_64.dmg">Intel Mac (.dmg)</a>
-            </div>
-            <p class="mt-2 text-xs text-slate-500">Hangisi olduğundan emin değil misin? <a class="font-medium text-blue-600 hover:underline" href="https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-macos-universal.dmg">Evrensel DMG</a> iki Mac'te de çalışır.</p>
-          </div>
-          <div class="indir-kart arac-kart" data-os="linux">
+          <div class="indir-kart arac-kart yalniz-linux" data-os="linux">
             <div class="flex items-center justify-between"><span class="ton h-11 w-11 bg-amber-50 text-amber-600 ring-amber-100"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 8 4 4-4 4M12 17h7"/></svg></span><span class="senin-rozet cip bg-blue-50 text-blue-700 ring-blue-200">Senin için</span></div>
             <h3 class="mt-5 font-semibold text-slate-900">Linux · x86_64</h3>
             <p class="mt-1.5 text-sm leading-6 text-slate-500">AppImage'i indir, çalıştırma izni ver ve aç. Her şey içinde; Qt kurmaya gerek yok.</p>
@@ -322,8 +313,8 @@
             <p class="mt-3 text-sm leading-6">Sohbet modu ORBITAL Web modellerini kullanır: herkese ORBITAL Fast; Edge+ ve geliştirici hesaplarına Pro; Edge Pro ve Geliştirici+ sahiplerine Ultra dahil hepsi. Paketler: <a class="font-medium text-blue-600 hover:text-blue-500" href="https://hesap.oedge.xyz/abonelik">hesap.oedge.xyz/abonelik</a>.</p></details>
           <details class="px-5 py-4"><summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold text-slate-900">Kodum nereye gidiyor?<span class="acik-ok text-xl text-slate-400 transition" aria-hidden="true">+</span></summary>
             <p class="mt-3 text-sm leading-6">ORBITAL Desktop bilgisayarında çalışır; dosyaların yalnızca seçtiğin modelin sağlayıcısına, sorunu çözmek için gereken kadarıyla gönderilir. Riskli komutlardan önce iznin istenir.</p></details>
-          <details class="px-5 py-4"><summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold text-slate-900">Intel Mac ya da ARM Linux destekleniyor mu?<span class="acik-ok text-xl text-slate-400 transition" aria-hidden="true">+</span></summary>
-            <p class="mt-3 text-sm leading-6">Şimdilik hayır: macOS'ta Apple Silicon (M1 ve sonrası), Linux'ta x86_64 paketleri var. Kaynaktan derleyerek başka sistemlerde deneyebilirsin.</p></details>
+          <details class="px-5 py-4"><summary class="flex cursor-pointer items-center justify-between gap-4 font-semibold text-slate-900">ARM Linux destekleniyor mu?<span class="acik-ok text-xl text-slate-400 transition" aria-hidden="true">+</span></summary>
+            <p class="mt-3 text-sm leading-6">Şimdilik hayır: Linux'ta x86_64 paketleri var, Windows'ta Microsoft Store sürümü. Kaynaktan derleyerek başka sistemlerde deneyebilirsin.</p></details>
         </div>
       </div>
     </section>
@@ -395,21 +386,8 @@
       if (arch === 'arm') satir('uyari', 'İşlemci', 'ARM · x64 sürümü öykünmeyle çalışır');
       else if (bitness === '32') { karar = 'hayir'; satir('hayir', 'İşlemci', '32 bit · 64 bit Windows gerekli'); }
       else satir('tamam', 'İşlemci', '64 bit');
-      dosya = 'Orbital-windows-x64.zip'; dugme = 'Windows için indir';
-    } else if (/Mac OS X|Macintosh/.test(ua)) {
-      os = 'macos'; etiket = 'macOS';
-      if (arch === 'arm') {
-        karar = 'tamam'; satir('tamam', 'Sistem', 'macOS · Apple Silicon');
-        dosya = 'Orbital-macos-arm64.dmg';
-      } else if (arch === 'x86') {
-        karar = 'tamam'; satir('tamam', 'Sistem', 'macOS · Intel (x86_64)');
-        dosya = 'Orbital-macos-x86_64.dmg';
-      } else {
-        karar = 'tamam'; satir('tamam', 'Sistem', 'macOS');
-        dosya = 'Orbital-macos-arm64.dmg';
-      }
-      satir('bilgi', 'Sürüm', 'macOS 12 Monterey veya sonrası');
-      dugme = 'macOS için indir';
+      dosya = 'STORE'; dugme = "Microsoft Store'dan al";
+      document.documentElement.classList.add('os-windows');
     } else if (/Linux|X11|CrOS/.test(ua)) {
       os = 'linux'; etiket = /CrOS/.test(ua) ? 'ChromeOS (Linux)' : 'Linux';
       if (arch === 'arm' || /aarch64|armv/.test(ua)) { karar = 'hayir'; satir('hayir', 'İşlemci', 'ARM · şimdilik yalnızca x86_64'); }
@@ -439,14 +417,16 @@
     document.getElementById('kararMetin').textContent = {
       tamam: 'ORBITAL Desktop bu bilgisayarda çalışır. İndir, aç ve ilk sorunu sor.',
       uyari: 'Büyük ihtimalle çalışır; ünlem işaretli maddelere bir göz at.',
-      hayir: 'Çarpı işaretli maddeye bak. Desteklenen sistemler: Windows 10/11, Apple Silicon Mac, Linux x86_64.'
+      hayir: 'Çarpı işaretli maddeye bak. Desteklenen sistemler: Windows 10/11 ve Linux x86_64.'
     }[karar];
     document.getElementById('kararAlgilanan').textContent = 'Algılanan: ' + etiket;
     if (dosya && karar !== 'hayir') {
       const a = document.getElementById('kararIndir');
-      a.href = DL + dosya; a.hidden = false; a.querySelector('span').textContent = dugme;
+      a.href = dosya === 'STORE' ? 'https://apps.microsoft.com/detail/9NCD7MMCW569?mode=direct' : DL + dosya; if (dosya === 'STORE') { a.target = '_blank'; a.rel = 'noopener'; }
+      a.hidden = false; a.querySelector('span').textContent = dugme;
     }
     if (os) document.querySelector(`.indir-kart[data-os="${os}"]`)?.classList.add('senin');
+    if (os === 'windows' && karar !== 'hayir') { const h = document.getElementById('heroIndir'); h.href = 'https://apps.microsoft.com/detail/9NCD7MMCW569?mode=direct'; h.target = '_blank'; h.rel = 'noopener'; h.lastChild.textContent = "Microsoft Store'dan al"; }
   })();
 </script>
 </body>

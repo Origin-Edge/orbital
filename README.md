@@ -15,38 +15,27 @@
 - **Eklentiler:** tek bir `plugin.json` ile slash komutları, MCP araç sunucuları, betik araçları, paketlenmiş skill'ler, sistem talimatları, eylemler ve prompt hook'ları.
 - **Mağaza:** skill ve eklentileri uygulamanın içinden tek tıkla yükle/kaldır. Katalog bu depodaki `store/` klasöründedir.
 - **Arayüz:** gruplu sohbet geçmişi, akan markdown, KDE renklendirmeli kod blokları, açılır araç kartları, Build/Plan modları.
-- **Otomatik güncelleme:** Linux (AppImage), Windows ve macOS'ta yeni sürümler uygulama içinden (Ayarlar → Genel) tek tıkla denetlenir ve güncellenir. Sürüm bilgisi ve paketler `https://orbital.oedge.xyz/guncelleme` adresinden gelir.
+- **Otomatik güncelleme:** Linux (AppImage) ve Windows'ta yeni sürümler (Microsoft Store sürümü Store üzerinden güncellenir) uygulama içinden (Ayarlar → Genel) tek tıkla denetlenir ve güncellenir. Sürüm bilgisi ve paketler `https://orbital.oedge.xyz/guncelleme` adresinden gelir.
 
 ## Kurulum
 
-### macOS (Homebrew veya Tek Satır)
+### Windows: Microsoft Store (önerilen)
 
-Homebrew ile tek komutla kurabilirsiniz (Gatekeeper sorunu olmadan doğrudan `/Applications` klasörüne eklenir):
+[ORBITAL Desktop'u Microsoft Store'dan alın](https://apps.microsoft.com/detail/9NCD7MMCW569): imzalı, SmartScreen uyarısı yok, Store üzerinden güncellenir.
 
-```bash
-brew install --cask Origin-Edge/orbital/orbital
-```
-
-Veya terminalden tek satırla kurup açın:
+### Linux: tek satır
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Origin-Edge/orbital/main/install.sh | bash
 ```
 
-> [!TIP]
-> DMG'yi doğrudan indirip açtığınızda macOS *"Orbital hasarlı olduğu için açılamıyor"* uyarısı verirse Terminal'e şu komutu yazarak karantina bayrağını temizleyebilirsiniz:
-> ```bash
-> xattr -cr /Applications/Orbital.app
-> ```
-
 ### Hazır paketler
 
-Hazır paketler [Sürümler](https://github.com/Origin-Edge/orbital/releases/latest) sayfasında da mevcuttur. Windows ve macOS paketleri Qt'yi içinde taşır:
+Hazır paketler [Sürümler](https://github.com/Origin-Edge/orbital/releases/latest) sayfasında da mevcuttur. Windows paketi Qt'yi içinde taşır:
 
 | Sistem | Paket | Not |
 |---|---|---|
 | Windows 10/11 (x64) | [`Orbital-windows-x64.zip`](https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-windows-x64.zip) | Zip'i aç, `Orbital.exe`'yi çalıştır. SmartScreen uyarısında **Ek bilgi → Yine de çalıştır**. Dahili otomatik güncelleme. |
-| macOS 12+ (Apple Silicon) | [`Orbital-macos-arm64.dmg`](https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-macos-arm64.dmg) | Homebrew (`--cask`), `install.sh` veya DMG ile kurulum. Dahili otomatik güncelleme. |
 | Linux (x86_64) | [`Orbital-x86_64.AppImage`](https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-x86_64.AppImage) · [`.tar.gz`](https://github.com/Origin-Edge/orbital/releases/latest/download/orbital-linux-x86_64.tar.gz) | AppImage kurulum gerektirmez (`chmod +x` verip çalıştır). Dahili otomatik güncelleme. |
 
 İlk açılışta Orbital bulut modellerini hazırlamak için motorunu bir kez indirir (yaklaşık 60–180 MB).
@@ -61,12 +50,6 @@ sudo pacman -S qt6-base qt6-declarative qt6-svg qt6-multimedia qt6-speech syntax
 
 ```bash
 qmake6 orbital.pro -o build.mk && make -f build.mk -j$(nproc) && ./build/orbital
-```
-
-**macOS** ([Qt 6.10+](https://www.qt.io/download-qt-installer) ya da `brew install qt`):
-
-```bash
-qmake CONFIG+=release orbital.pro -o build.mk && make -f build.mk -j8 && open build/Orbital.app
 ```
 
 **Windows** (Qt 6.10+ MSVC 2022 ve Visual Studio; "x64 Native Tools" komut isteminde):
