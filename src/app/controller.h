@@ -237,6 +237,7 @@ public:
     qreal updateProgress() const { return m_updateProgress; }
     QString updateStatus() const { return m_updateStatus; }
     Q_INVOKABLE void checkForUpdates(bool silent = false);
+    Q_INVOKABLE void openStoreReview();
     Q_INVOKABLE void applyUpdate();
 
     // Restarts the engine if settings that it reads at startup changed.
@@ -264,6 +265,7 @@ Q_SIGNALS:
     void themeModeChanged();
     void languageChanged();
     void toast(const QString &message);
+    void storeReviewSuggested();
     void publishingChanged();
     void queueChanged();
     void providerResult(const QString &id, bool ok, const QString &message);
@@ -288,6 +290,7 @@ private:
     void setStatus(const QString &text, bool error = false);
     void setThinking(bool thinking);
     void setBusyFor(const QString &sid, bool busy);
+    void maybeSuggestReview();
     bool isCurrent(const QString &sid) const { return !sid.isEmpty() && sid == m_sessionId; }
 
     SkillManager *m_skills;

@@ -30,6 +30,7 @@ ApplicationWindow {
     Connections {
         target: App
         function onToast(message) { toast.show(message) }
+        function onStoreReviewSuggested() { reviewDialog.open() }
         function onSessionChanged() { composer.focusInput() }
     }
 
@@ -317,6 +318,15 @@ ApplicationWindow {
         message: "“" + App.sessionTitle + qsTr("” kalıcı olarak silinecek.")
         confirmText: qsTr("Sil")
         onConfirmed: App.deleteSession(App.sessionId)
+    }
+
+    ConfirmDialog {
+        id: reviewDialog
+        destructive: false
+        heading: qsTr("ORBITAL Desktop'u değerlendir")
+        message: qsTr("Birkaç gündür kullanıyorsun. Microsoft Store'a kısa bir değerlendirme yazmak ister misin?")
+        confirmText: qsTr("Store'u aç")
+        onConfirmed: App.openStoreReview()
     }
 
     SettingsDialog { id: settings }

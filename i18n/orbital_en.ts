@@ -393,6 +393,18 @@
 <context>
     <name>Main</name>
     <message>
+        <source>ORBITAL Desktop&apos;u değerlendir</source>
+        <translation>Rate ORBITAL Desktop</translation>
+    </message>
+    <message>
+        <source>Birkaç gündür kullanıyorsun. Microsoft Store&apos;a kısa bir değerlendirme yazmak ister misin?</source>
+        <translation>You have been using it for a few days. Would you like to write a short review in the Microsoft Store?</translation>
+    </message>
+    <message>
+        <source>Store&apos;u aç</source>
+        <translation>Open Store</translation>
+    </message>
+    <message>
         <location filename="../resources/qml/Main.qml" line="13" />
         <source> — Orbital</source>
         <translation> — Orbital</translation>

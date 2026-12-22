@@ -1,3 +1,5 @@
+#include <QSettings>
+#include <QDate>
 #include <QLocale>
 #include <QCoreApplication>
 #include "controller.h"
@@ -103,6 +105,7 @@ void AppController::start()
 {
     switchEngine(preferredEngine());
     QTimer::singleShot(4000, this, [this] { checkForUpdates(true); });
+    QTimer::singleShot(qEnvironmentVariableIsSet("ORBITAL_PUAN_TEST") ? 1500 : 120 * 1000, this, [this] { maybeSuggestReview(); });
     QTimer::singleShot(6000, this, [this] { syncOfficialSkills(); });
 
     auto *syncTimer = new QTimer(this);
@@ -2928,6 +2931,31 @@ static bool storePaketiMi()
 #else
     return false;
 #endif
+}
+
+// Store sürümünde, 3 ayrı günde kullanıldıktan sonra yalnız bir kez değerlendirme önerilir.
+// Yanıt yazılırken araya girmez; o durumda bir sonraki açılışa kalır.
+void AppController::maybeSuggestReview()
+{
+    const bool test = qEnvironmentVariableIsSet("ORBITAL_PUAN_TEST");
+    if (!storePaketiMi() && !test)
+        return;
+    QSettings s;
+    const QString today = QDate::currentDate().toString(Qt::ISODate);
+    int days = s.value(QStringLiteral("puan/gun"), 0).toInt();
+    if (s.value(QStringLiteral("puan/sonGun")).toString() != today) {
+        s.setValue(QStringLiteral("puan/gun"), ++days);
+        s.setValue(QStringLiteral("puan/sonGun"), today);
+    }
+    if ((days < 3 && !test) || s.value(QStringLiteral("puan/soruldu"), false).toBool() || busy())
+        return;
+    s.setValue(QStringLiteral("puan/soruldu"), true);
+    Q_EMIT storeReviewSuggested();
+}
+
+void AppController::openStoreReview()
+{
+    QDesktopServices::openUrl(QUrl(QStringLiteral("ms-windows-store://review/?ProductId=9NCD7MMCW569")));
 }
 
 void AppController::checkForUpdates(bool silent)
