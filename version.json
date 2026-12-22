@@ -1,24 +1,32 @@
 {
-  "version": "0.6.1",
-  "tag_name": "v0.6.1",
-  "name": "Orbital v0.6.1",
-  "body": "ORBITAL artık İngilizce de konuşuyor: Ayarlar → Genel → Dil'den Türkçe ya da English seç. Arayüz anında değişir; Sohbet modu ve Canlı da yanıtlarını seçtiğin dilde verir. Ayrıca uygulamanın kendi sürüm numarasını yanlış gösterip sürekli güncelleme önermesi düzeltildi.",
+  "version": "0.6.4",
+  "tag_name": "v0.6.4",
+  "name": "Orbital v0.6.4",
+  "body": "Windows'ta artık kurulum dosyası var: yönetici izni istemez ve kendini otomatik günceller. Eski zip sürümünü kullanıyorsan orbital.oedge.xyz'den kurulum dosyasını bir kez indirmen yeterli.",
   "assets": [
     {
       "name": "Orbital-x86_64.AppImage",
-      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.1/Orbital-x86_64.AppImage"
+      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.4/Orbital-x86_64.AppImage",
+      "size": 54716920,
+      "sha256": "d796a368dfac9a2e8086708772e98e6f78e85fcdbc6342c9b96f5a1752c3a3c3"
     },
     {
       "name": "Orbital-linux-amd64.deb",
-      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.1/Orbital-linux-amd64.deb"
+      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.4/Orbital-linux-amd64.deb",
+      "size": 40518416,
+      "sha256": "8003f52505e20d8c2c70f5f5b5981ae2473edd255b9d9b8d0b90e2c9be4a393b"
     },
     {
-      "name": "Orbital-windows-x64.zip",
-      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.1/Orbital-windows-x64.zip"
+      "name": "Orbital-windows-x64-setup.exe",
+      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.4/Orbital-windows-x64-setup.exe",
+      "size": 54576759,
+      "sha256": "0e29e440f81c07fccd5d96dbac003c590ba78ce7488bacd1e014a1eda5020e35"
     },
     {
       "name": "orbital-linux-x86_64.tar.gz",
-      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.1/orbital-linux-x86_64.tar.gz"
+      "browser_download_url": "https://orbital.oedge.xyz/guncelleme/v0.6.4/orbital-linux-x86_64.tar.gz",
+      "size": 59663563,
+      "sha256": "0dedcb263a88505b58d82514be87e3cda2a5efa131a181cfe4dade97fca90b3d"
     }
   ]
 }

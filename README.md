@@ -35,7 +35,7 @@ Hazır paketler [Sürümler](https://github.com/Origin-Edge/orbital/releases/lat
 
 | Sistem | Paket | Not |
 |---|---|---|
-| Windows 10/11 (x64) | [`Orbital-windows-x64.zip`](https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-windows-x64.zip) | Zip'i aç, `Orbital.exe`'yi çalıştır. SmartScreen uyarısında **Ek bilgi → Yine de çalıştır**. Dahili otomatik güncelleme. |
+| Windows 10/11 (x64) | [`Orbital-windows-x64-setup.exe`](https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-windows-x64-setup.exe) ya da [Microsoft Store](https://apps.microsoft.com/detail/9NCD7MMCW569) | Yönetici izni istemez. SmartScreen uyarısında **Ek bilgi → Yine de çalıştır**. Dahili otomatik güncelleme. |
 | Linux (x86_64) | [`Orbital-x86_64.AppImage`](https://github.com/Origin-Edge/orbital/releases/latest/download/Orbital-x86_64.AppImage) · [`.tar.gz`](https://github.com/Origin-Edge/orbital/releases/latest/download/orbital-linux-x86_64.tar.gz) | AppImage kurulum gerektirmez (`chmod +x` verip çalıştır). Dahili otomatik güncelleme. |
 
 İlk açılışta Orbital bulut modellerini hazırlamak için motorunu bir kez indirir (yaklaşık 60–180 MB).
