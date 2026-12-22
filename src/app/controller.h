@@ -239,6 +239,10 @@ public:
     Q_INVOKABLE void checkForUpdates(bool silent = false);
     Q_INVOKABLE void openStoreReview();
     Q_INVOKABLE void applyUpdate();
+#ifdef Q_OS_WIN
+    void downloadWindowsSetup();
+    void runWindowsSetup(bool reopen);
+#endif
 
     // Restarts the engine if settings that it reads at startup changed.
     Q_INVOKABLE void applySettings();
@@ -362,6 +366,9 @@ private:
     QString m_updateNotes;
     QString m_updateDownloadUrl;
     qint64 m_updateAssetSize = 0;
+    QString m_updateSha256;
+    QString m_updateSetup;          // Windows: indirilmiş ve doğrulanmış kurulum dosyası
+    bool m_updateWhenReady = false; // Windows: iner inmez kur (düğmeye basıldı)
     bool m_checkingUpdate = false;
     bool m_updating = false;
     qreal m_updateProgress = 0.0;

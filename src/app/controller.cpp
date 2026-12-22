@@ -18,6 +18,7 @@
 #include <QNetworkAccessManager>
 
 #include <QClipboard>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -38,6 +39,7 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <memory>
+#include <utility>
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -105,6 +107,12 @@ void AppController::start()
 {
     switchEngine(preferredEngine());
     QTimer::singleShot(4000, this, [this] { checkForUpdates(true); });
+#ifdef Q_OS_WIN
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [this] { runWindowsSetup(false); });
+    auto *updateTimer = new QTimer(this); // uzun süre açık kalan pencerede de güncelleme denetlenir
+    connect(updateTimer, &QTimer::timeout, this, [this] { if (m_updateSetup.isEmpty()) checkForUpdates(true); });
+    updateTimer->start(6 * 60 * 60 * 1000);
+#endif
     QTimer::singleShot(qEnvironmentVariableIsSet("ORBITAL_PUAN_TEST") ? 1500 : 120 * 1000, this, [this] { maybeSuggestReview(); });
     QTimer::singleShot(6000, this, [this] { syncOfficialSkills(); });
 
@@ -3040,8 +3048,10 @@ void AppController::checkForUpdates(bool silent)
                 const QJsonObject a = v.toObject();
                 const QString name = a.value(QStringLiteral("name")).toString();
 #if defined(Q_OS_WIN)
-                if (name.endsWith(QStringLiteral("-windows-x64.zip"), Qt::CaseInsensitive) ||
-                    name.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive)) {
+                // Özeti olmayan kurulum dosyası kabul edilmez.
+                const QString sha = a.value(QStringLiteral("sha256")).toString().toLower();
+                if (name.endsWith(QStringLiteral("-setup.exe"), Qt::CaseInsensitive) && sha.size() == 64) {
+                    m_updateSha256 = sha;
                     m_updateDownloadUrl = a.value(QStringLiteral("browser_download_url")).toString();
                     m_updateAssetSize = a.value(QStringLiteral("size")).toInteger();
                     break;
@@ -3064,6 +3074,10 @@ void AppController::checkForUpdates(bool silent)
                 m_updateAvailable = true;
                 m_updateStatus = QCoreApplication::translate("Orbital", "Yeni sürüm mevcut: v%1").arg(m_updateVersion);
                 Q_EMIT updateChanged();
+#ifdef Q_OS_WIN
+                downloadWindowsSetup(); // arka planda iner; kapanırken ya da düğmeyle kurulur
+                return true;
+#endif
                 Q_EMIT toast(QCoreApplication::translate("Orbital", "Yeni Orbital sürümü mevcut: v%1").arg(m_updateVersion));
             } else {
                 m_updateAvailable = false;
@@ -3104,8 +3118,94 @@ void AppController::checkForUpdates(bool silent)
     });
 }
 
+#ifdef Q_OS_WIN
+// Kurulum dosyasını arka planda indirir ve version.json'daki SHA-256 ile doğrular.
+void AppController::downloadWindowsSetup()
+{
+    if (m_updating || !m_updateSetup.isEmpty() || m_updateDownloadUrl.isEmpty())
+        return;
+    const QString dest = QDir::tempPath() + QStringLiteral("/Orbital-setup-%1.exe").arg(m_updateVersion);
+    auto *file = new QFile(dest, this);
+    if (!file->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        m_updateStatus = QCoreApplication::translate("Orbital", "Dosya yazılamadı: %1").arg(file->errorString());
+        Q_EMIT updateChanged();
+        delete file;
+        return;
+    }
+    m_updating = true;
+    m_updateProgress = 0.0;
+    m_updateStatus = QCoreApplication::translate("Orbital", "İndiriliyor...");
+    Q_EMIT updateChanged();
+    Q_EMIT updateProgressChanged();
+
+    QNetworkRequest req{QUrl(m_updateDownloadUrl)};
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Orbital-App"));
+    req.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
+    QNetworkReply *reply = m_nam->get(req);
+    auto hash = std::make_shared<QCryptographicHash>(QCryptographicHash::Sha256);
+    connect(reply, &QNetworkReply::downloadProgress, this, [this](qint64 received, qint64 total) {
+        if (total <= 0)
+            return;
+        m_updateProgress = static_cast<qreal>(received) / static_cast<qreal>(total);
+        m_updateStatus = QCoreApplication::translate("Orbital", "İndiriliyor: %%%1").arg(qRound(m_updateProgress * 100));
+        Q_EMIT updateProgressChanged();
+        Q_EMIT updateChanged();
+    });
+    connect(reply, &QNetworkReply::readyRead, file, [reply, file, hash] {
+        const QByteArray part = reply->readAll();
+        hash->addData(part);
+        file->write(part);
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, file, hash, dest] {
+        reply->deleteLater();
+        const bool written = file->flush() && file->error() == QFileDevice::NoError;
+        file->close();
+        file->deleteLater();
+        m_updating = false;
+        const bool ok = reply->error() == QNetworkReply::NoError && written
+                        && QString::fromLatin1(hash->result().toHex()) == m_updateSha256;
+        if (!ok) {
+            QFile::remove(dest);
+            m_updateWhenReady = false;
+            m_updateStatus = QCoreApplication::translate("Orbital", "İndirme başarısız: %1")
+                                 .arg(reply->error() != QNetworkReply::NoError ? reply->errorString() : QStringLiteral("SHA-256"));
+            Q_EMIT updateChanged();
+            return;
+        }
+        m_updateSetup = dest;
+        m_updateStatus = QCoreApplication::translate("Orbital", "v%1 indirildi; Orbital kapanınca kurulur.").arg(m_updateVersion);
+        Q_EMIT updateChanged();
+        if (m_updateWhenReady)
+            applyUpdate();
+        else
+            Q_EMIT toast(m_updateStatus);
+    });
+}
+
+// Sessiz kurulum: Orbital kapandıktan sonra dosyaları değiştirir. reopen: bitince yeni sürümü açar.
+void AppController::runWindowsSetup(bool reopen)
+{
+    if (m_updateSetup.isEmpty())
+        return;
+    const QString setup = std::exchange(m_updateSetup, QString());
+    QStringList args{QStringLiteral("/VERYSILENT"), QStringLiteral("/SUPPRESSMSGBOXES"), QStringLiteral("/NORESTART"), QStringLiteral("/SP-")};
+    if (reopen)
+        args << QStringLiteral("/GUNCELLE=1");
+    QProcess::startDetached(setup, args);
+}
+#endif
+
 void AppController::applyUpdate()
 {
+#ifdef Q_OS_WIN
+    if (!m_updateSetup.isEmpty()) {
+        runWindowsSetup(true);
+        QCoreApplication::quit();
+        return;
+    }
+    m_updateWhenReady = true;
+    downloadWindowsSetup();
+#else
     if (m_updating || m_updateDownloadUrl.isEmpty())
         return;
 
@@ -3117,9 +3217,7 @@ void AppController::applyUpdate()
     Q_EMIT updateChanged();
     Q_EMIT updateProgressChanged();
 
-#if defined(Q_OS_WIN)
-    const QString destFile = QDir::tempPath() + QDir::separator() + QStringLiteral("Orbital-update.zip");
-#elif defined(Q_OS_MACOS)
+#if defined(Q_OS_MACOS)
     const QString destFile = QDir::tempPath() + QDir::separator() + QStringLiteral("Orbital-update.dmg");
 #else
     const QString appImagePath = qEnvironmentVariable("APPIMAGE");
@@ -3177,31 +3275,7 @@ void AppController::applyUpdate()
         m_updateStatus = QCoreApplication::translate("Orbital", "Güncelleme uygulanıyor, yeniden başlatılıyor...");
         Q_EMIT updateChanged();
 
-#if defined(Q_OS_WIN)
-        const QString appDir = QCoreApplication::applicationDirPath();
-        const QString appExe = QCoreApplication::applicationFilePath();
-        const QString batPath = QDir::tempPath() + QDir::separator() + QStringLiteral("orbital_update.bat");
-        QFile bat(batPath);
-        if (bat.open(QIODevice::WriteOnly | QIODevice::Text)) {
-            QTextStream out(&bat);
-            out << "@echo off\r\n";
-            out << "timeout /t 2 /nobreak >nul\r\n";
-            out << "tar -xf \"" << QDir::toNativeSeparators(destFile) << "\" -C \"" << QDir::toNativeSeparators(appDir) << "\"\r\n";
-            out << "start \"\" \"" << QDir::toNativeSeparators(appExe) << "\"\r\n";
-            out << "del \"" << QDir::toNativeSeparators(destFile) << "\"\r\n";
-            out << "(goto) 2>nul & del \"%~f0\"\r\n";
-            bat.close();
-
-            QProcess::startDetached(QStringLiteral("cmd.exe"), QStringList() << QStringLiteral("/c") << batPath);
-            QCoreApplication::quit();
-            return;
-        } else {
-            m_updating = false;
-            m_updateStatus = QCoreApplication::translate("Orbital", "Güncelleme betiği oluşturulamadı.");
-            Q_EMIT updateChanged();
-            Q_EMIT toast(m_updateStatus);
-        }
-#elif defined(Q_OS_MACOS)
+#if defined(Q_OS_MACOS)
         const QString shPath = QDir::tempPath() + QDir::separator() + QStringLiteral("orbital_update.sh");
         QFile sh(shPath);
         if (sh.open(QIODevice::WriteOnly | QIODevice::Text)) {
@@ -3268,6 +3342,7 @@ void AppController::applyUpdate()
         }
 #endif
     });
+#endif
 }
 
 
