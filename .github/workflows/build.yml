@@ -247,7 +247,7 @@ jobs:
           function Yayinla($h) {
             @{ version = '99.0.1'; tag_name = 'v99.0.1'; body = 'deneme'; assets = @(@{ name = 'Orbital-windows-x64-setup.exe'; browser_download_url = 'http://127.0.0.1:8123/Orbital-windows-x64-setup.exe'; sha256 = $h }) } | ConvertTo-Json -Depth 5 | Set-Content sunucu\guncelleme -Encoding utf8NoBOM
           }
-          function Ac($ad, $ms) {
+          function UygulamayiCalistir($ad, $ms) {
             $env:ORBITAL_SCREENSHOT = "$PWD\$ad"; $env:ORBITAL_SCREENSHOT_DELAY = "$ms"
             Start-Process $exe -Wait
             if (-not (Test-Path $ad)) { throw "$ad yok: uygulama açılmadı" }
@@ -257,19 +257,20 @@ jobs:
           Bekle $surum
           $exe = "$env:LOCALAPPDATA\Programs\ORBITAL Desktop\Orbital.exe"
           Write-Host "KURULDU: $(Surum)"
-          $srv = Start-Process python -ArgumentList '-m','http.server','8123','--directory','sunucu' -PassThru -WindowStyle Hidden
+          $srv = Start-Process python -ArgumentList '-m','http.server','8123','--directory','sunucu' -PassThru -NoNewWindow -RedirectStandardError istekler.txt
           $env:ORBITAL_CLOUD_URL = 'http://127.0.0.1:8123'
           Yayinla ('0' * 64)
-          Ac 'kurulum-1.png' 20000
+          UygulamayiCalistir 'kurulum-1.png' 20000
           Start-Sleep 10
           if ((Surum) -ne $surum) { throw 'özeti tutmayan dosya kuruldu' }
+          if (-not (Get-Content istekler.txt | Select-String 'setup.exe')) { throw 'uygulama kurulum dosyasını hiç indirmedi' }
           Write-Host 'BOZUK DOSYA REDDEDİLDİ'
           Yayinla ((Get-FileHash sunucu\Orbital-windows-x64-setup.exe -Algorithm SHA256).Hash.ToLower())
-          Ac 'kurulum-2.png' 20000
+          UygulamayiCalistir 'kurulum-2.png' 20000
           Bekle '99.0.1'
           Write-Host 'KAPANIRKEN GÜNCELLENDİ'
           Start-Sleep 5
-          Ac 'kurulum-3.png' 5000
+          UygulamayiCalistir 'kurulum-3.png' 5000
           Write-Host 'GÜNCEL SÜRÜM AÇILIYOR'
           # Düğmenin çalıştırdığı kurulum: bitince uygulamayı yeniden açar
           Remove-Item Env:ORBITAL_SCREENSHOT
